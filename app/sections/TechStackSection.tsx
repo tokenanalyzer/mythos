@@ -74,16 +74,11 @@ export default function TechStackSection() {
           transition={{ duration: 0.8 }}
           className="text-center mb-16"
         >
-          <motion.span
-            initial={{ opacity: 0, y: 20 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="inline-block px-4 py-1.5 text-sm font-medium text-primary glass rounded-full border border-primary/20 mb-4"
-          >
-            Technologies
-          </motion.span>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold font-display mb-4">
-            Tech <span className="gradient-text">Stack</span>
+          <span className="font-mono text-xs uppercase tracking-widest text-primary block mb-3">
+            05 / Technology Matrix
+          </span>
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold font-display tracking-tight mb-4">
+            Engineering <span className="gradient-text">Stack</span>
           </h2>
           <p className="text-white/60 max-w-2xl mx-auto">
             Modern technologies and tools used to build world-class digital products.

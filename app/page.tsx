@@ -1,6 +1,3 @@
-"use client";
-
-import { useEffect } from "react";
 import Navigation from "./components/Navigation";
 import HeroSection from "./sections/HeroSection";
 import AboutSection from "./sections/AboutSection";
@@ -14,34 +11,16 @@ import OrderSection from "./sections/OrderSection";
 import ContactSection from "./sections/ContactSection";
 import BlogSection from "./sections/BlogSection";
 import Footer from "./components/Footer";
-import ParticleBackground from "./components/ParticleBackground";
 import MouseFollower from "./components/MouseFollower";
 
 export default function Home() {
-  useEffect(() => {
-    // Smooth scroll for anchor links
-    const handleAnchorClick = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      const anchor = target.closest('a[href^="#"]');
-      if (anchor) {
-        e.preventDefault();
-        const id = anchor.getAttribute("href")?.slice(1);
-        if (id) {
-          const element = document.getElementById(id);
-          if (element) {
-            element.scrollIntoView({ behavior: "smooth", block: "start" });
-          }
-        }
-      }
-    };
-
-    document.addEventListener("click", handleAnchorClick);
-    return () => document.removeEventListener("click", handleAnchorClick);
-  }, []);
-
   return (
-    <main className="relative min-h-screen bg-background overflow-x-hidden">
-      <ParticleBackground />
+    <main className="relative min-h-screen bg-background overflow-x-hidden noise">
+      {/* Subtle Architectural Backdrop */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 bg-architectural-grid opacity-70 [mask-image:radial-gradient(ellipse_80%_60%_at_50%_0%,#000_60%,transparent_100%)]"
+      />
       <MouseFollower />
       <Navigation />
 

@@ -2,22 +2,16 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, Zap } from "lucide-react";
+import { Menu, X, Zap, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
 const navLinks = [
   { href: "#about", label: "About" },
   { href: "#services", label: "Services" },
-  { href: "#projects", label: "Projects" },
-  { href: "#tech", label: "Tech Stack" },
-  { href: "#testimonials", label: "Testimonials" },
-  { href: "#blog", label: "Blog" },
+  { href: "#projects", label: "Work" },
+  { href: "#tech", label: "Stack" },
+  { href: "#testimonials", label: "Impact" },
   { href: "#contact", label: "Contact" },
-];
-
-const legalLinks = [
-  { href: "/privacy-policy", label: "Privacy Policy" },
-  { href: "/terms-and-conditions", label: "Terms & Conditions" },
 ];
 
 export default function Navigation() {
@@ -27,28 +21,26 @@ export default function Navigation() {
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
+      setIsScrolled(window.scrollY > 40);
     };
 
-    const observerCallback = (entries: IntersectionObserverEntry[]) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          setActiveSection(entry.target.id);
-        }
-      });
-    };
-
-    const observer = new IntersectionObserver(observerCallback, {
-      rootMargin: "-50% 0px -50% 0px",
-      threshold: 0,
-    });
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveSection(entry.target.id);
+          }
+        });
+      },
+      { rootMargin: "-45% 0px -45% 0px", threshold: 0 }
+    );
 
     navLinks.forEach((link) => {
       const section = document.querySelector(link.href);
       if (section) observer.observe(section);
     });
 
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", handleScroll);
       observer.disconnect();
@@ -57,124 +49,114 @@ export default function Navigation() {
 
   return (
     <>
-      <motion.nav
-        initial={{ y: -100 }}
-        animate={{ y: 0 }}
-        transition={{ duration: 0.8, ease: "easeOut" }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-          isScrolled
-            ? "glass-strong py-3"
-            : "bg-transparent py-5"
-        }`}
+      <motion.header
+        initial={{ y: -80, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        className="fixed top-0 left-0 right-0 z-50 px-4 sm:px-6 lg:px-8 pt-4 pointer-events-none"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <nav
+          aria-label="Primary Navigation"
+          className={`pointer-events-auto mx-auto transition-all duration-500 rounded-2xl ${
+            isScrolled
+              ? "max-w-5xl glass-strong px-4 py-2.5 shadow-[0_20px_50px_rgba(0,0,0,0.6)]"
+              : "max-w-7xl bg-transparent px-2 py-3"
+          }`}
+        >
           <div className="flex items-center justify-between">
-            {/* Logo */}
-            <Link href="/" className="flex items-center gap-2 group">
-              <div className="relative w-10 h-10 flex items-center justify-center">
-                <div className="absolute inset-0 bg-gradient-to-br from-primary to-secondary rounded-xl opacity-20 group-hover:opacity-40 transition-opacity" />
-                <Zap className="w-5 h-5 text-primary relative z-10" />
+            {/* Brand */}
+            <Link href="/" className="flex items-center gap-2.5 group">
+              <div className="relative w-9 h-9 flex items-center justify-center rounded-xl bg-white/[0.04] border border-white/10 group-hover:border-primary/40 transition-colors">
+                <Zap className="w-4 h-4 text-primary" />
               </div>
-              <span className="text-xl font-bold font-display tracking-tight">
-                <span className="gradient-text">MYTHOS</span>
-              </span>
+              <div className="flex items-baseline gap-2">
+                <span className="text-lg font-bold font-display tracking-tight text-white">
+                  MYTHOS
+                </span>
+                <span className="hidden sm:inline font-mono text-[10px] uppercase tracking-widest text-white/40">
+                  Studio
+                </span>
+              </div>
             </Link>
 
-            {/* Desktop Navigation */}
+            {/* Desktop Links */}
             <div className="hidden md:flex items-center gap-1">
-              {[...navLinks, ...legalLinks].map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={`relative px-4 py-2 text-sm font-medium transition-colors rounded-lg ${
-                    activeSection === link.href.slice(1)
-                      ? "text-primary"
-                      : "text-white/70 hover:text-white"
-                  }`}
-                >
-                  {activeSection === link.href.slice(1) && (
-                    <motion.div
-                      layoutId="activeNav"
-                      className="absolute inset-0 bg-primary/10 rounded-lg border border-primary/20"
-                      transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-                    />
-                  )}
-                  <span className="relative z-10">{link.label}</span>
-                </Link>
-              ))}
+              {navLinks.map((link) => {
+                const isActive = activeSection === link.href.slice(1);
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className={`relative px-3.5 py-2 text-sm font-medium transition-colors rounded-lg ${
+                      isActive ? "text-primary" : "text-white/65 hover:text-white"
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="activeNavPill"
+                        className="absolute inset-0 bg-primary/10 rounded-lg border border-primary/25"
+                        transition={{ type: "spring", bounce: 0.2, duration: 0.5 }}
+                      />
+                    )}
+                    <span className="relative z-10">{link.label}</span>
+                  </Link>
+                );
+              })}
             </div>
 
-            {/* CTA Button */}
-            <div className="hidden md:block">
+            {/* CTA + Mobile Toggle */}
+            <div className="flex items-center gap-2">
               <Link
                 href="#order"
-                className="relative px-6 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-primary to-secondary rounded-xl overflow-hidden group hover:shadow-lg hover:shadow-primary/25 transition-all duration-300"
+                className="hidden md:inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-background bg-white hover:bg-primary rounded-xl transition-colors duration-300"
               >
-                <span className="relative z-10">Start Project</span>
-                <div className="absolute inset-0 bg-gradient-to-r from-secondary to-primary opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                <span>Start Project</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
+
+              <button
+                type="button"
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+                aria-expanded={isMobileMenuOpen}
+                className="md:hidden p-2 rounded-xl glass border border-white/10 text-white hover:text-primary transition-colors"
+              >
+                {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
             </div>
-
-            {/* Mobile Menu Button */}
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="md:hidden p-2 text-white/80 hover:text-white transition-colors"
-              aria-label="Toggle menu"
-            >
-              {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
           </div>
-        </div>
-      </motion.nav>
+        </nav>
+      </motion.header>
 
-      {/* Mobile Menu */}
+      {/* Mobile Drawer */}
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
+            initial={{ opacity: 0, y: -16 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-40 md:hidden"
+            exit={{ opacity: 0, y: -16 }}
+            transition={{ duration: 0.25 }}
+            className="fixed inset-x-4 top-20 z-40 md:hidden glass-strong rounded-2xl p-5 border border-white/10 shadow-2xl"
           >
-            <div className="absolute inset-0 bg-background/95 backdrop-blur-xl" onClick={() => setIsMobileMenuOpen(false)} />
-            <div className="absolute top-20 left-4 right-4 glass-strong rounded-2xl p-6">
-              <div className="flex flex-col gap-2">
-                {[...navLinks, ...legalLinks].map((link, index) => (
-                  <motion.div
-                    key={link.href}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.1 }}
-                  >
-                    <Link
-                      href={link.href}
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className={`block px-4 py-3 text-lg font-medium rounded-xl transition-colors ${
-                        activeSection === link.href.slice(1)
-                          ? "text-primary bg-primary/10"
-                          : "text-white/80 hover:text-white hover:bg-white/5"
-                      }`}
-                    >
-                      {link.label}
-                    </Link>
-                  </motion.div>
-                ))}
-                <motion.div
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: navLinks.length * 0.1 }}
-                  className="pt-4 mt-2 border-t border-white/10"
+            <div className="flex flex-col gap-1">
+              {navLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="px-4 py-3 rounded-xl text-base font-medium text-white/80 hover:text-primary hover:bg-white/5 transition-colors"
                 >
-                  <Link
-                    href="#order"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="block w-full text-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-primary to-secondary rounded-xl"
-                  >
-                    Start Your Project
-                  </Link>
-                </motion.div>
-              </div>
+                  {link.label}
+                </Link>
+              ))}
+              <Link
+                href="#order"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="mt-3 flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white text-background font-semibold text-sm hover:bg-primary transition-colors"
+              >
+                <span>Start Project</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </Link>
             </div>
           </motion.div>
         )}

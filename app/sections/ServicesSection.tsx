@@ -1,201 +1,165 @@
 "use client";
 
 import { motion, useInView } from "framer-motion";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import {
   Brain,
-  Smartphone,
   Globe,
   LayoutDashboard,
-  Database,
   Workflow,
-  Cloud,
-  Shield,
-  FileCode,
-  Building2,
-  Palette,
-  Megaphone,
+  Smartphone,
+  Database,
+  ArrowUpRight,
 } from "lucide-react";
+import Link from "next/link";
 
-const services = [
+const bentoServices = [
   {
-    id: "1",
-    title: "AI Development",
-    description: "Custom AI solutions, chatbots, and intelligent automation systems powered by cutting-edge models.",
+    id: "ai",
+    title: "Autonomous AI & Agent Systems",
+    description:
+      "Multi-agent workflows, custom RAG knowledge bases, tool-calling assistants, and production LLM orchestration.",
     icon: Brain,
-    features: ["Custom AI Models", "Chatbot Development", "NLP Solutions", "AI Integration"],
+    tags: ["OpenAI / Gemini", "LangGraph", "Vector Search", "Streaming UI"],
+    span: "lg:col-span-2",
+    accent: "from-primary/20 via-primary/5 to-transparent",
+    codePreview: "agent.run({ task: 'analyze_market', tools: ['web', 'sql'] })",
   },
   {
-    id: "2",
-    title: "Mobile App Development",
-    description: "Native and cross-platform mobile applications with stunning UI and robust performance.",
-    icon: Smartphone,
-    features: ["iOS & Android", "React Native", "Flutter", "Native APIs"],
-  },
-  {
-    id: "3",
-    title: "Web Development",
-    description: "Modern, responsive web applications built with the latest technologies and best practices.",
+    id: "web",
+    title: "Full-Stack SaaS & Web Apps",
+    description:
+      "High-velocity Next.js & TypeScript applications with multi-tenant auth, billing, and edge performance.",
     icon: Globe,
-    features: ["Next.js", "React", "TypeScript", "SSR/SSG"],
+    tags: ["Next.js 16", "TypeScript", "Stripe", "Supabase"],
+    span: "lg:col-span-1",
+    accent: "from-secondary/20 via-secondary/5 to-transparent",
   },
   {
-    id: "4",
-    title: "Dashboard Development",
-    description: "Real-time data visualization dashboards with interactive charts and analytics.",
+    id: "dashboards",
+    title: "Real-Time Analytics & Dashboards",
+    description:
+      "Executive command centers, live telemetry streams, and interactive financial or operational reporting.",
     icon: LayoutDashboard,
-    features: ["Real-time Data", "Interactive Charts", "Custom Widgets", "Analytics"],
+    tags: ["WebSockets", "Recharts", "PostgreSQL", "Sub-100ms"],
+    span: "lg:col-span-1",
+    accent: "from-sky-500/15 via-sky-500/5 to-transparent",
   },
   {
-    id: "5",
-    title: "CRM Development",
-    description: "Custom CRM solutions tailored to your business processes and customer management needs.",
-    icon: Database,
-    features: ["Lead Management", "Sales Pipeline", "Customer Analytics", "Automation"],
-  },
-  {
-    id: "6",
-    title: "Automation Systems",
-    description: "Business process automation to streamline workflows and increase operational efficiency.",
+    id: "automation",
+    title: "Workflow & Headless Automation",
+    description:
+      "Background job queues, scheduled scrapers, API bridges, and zero-touch business process automation.",
     icon: Workflow,
-    features: ["Workflow Automation", "API Integration", "Data Processing", "Scheduling"],
+    tags: ["BullMQ / Redis", "Playwright", "FastAPI", "Webhooks"],
+    span: "lg:col-span-2",
+    accent: "from-emerald-400/15 via-emerald-400/5 to-transparent",
+    codePreview: "queue.add('sync-leads', { concurrency: 16, retry: 3 })",
   },
   {
-    id: "7",
-    title: "SaaS Products",
-    description: "End-to-end SaaS product development from concept to deployment and scaling.",
-    icon: Cloud,
-    features: ["Multi-tenancy", "Subscription Management", "API Design", "Scalability"],
+    id: "crm",
+    title: "Custom CRM & Internal Tools",
+    description:
+      "Tailored sales pipelines, role-based admin panels, and audit-logged operations hubs built around your team.",
+    icon: Database,
+    tags: ["RBAC", "Lead Scoring", "Audit Logs"],
+    span: "lg:col-span-1",
+    accent: "from-amber-400/15 via-amber-400/5 to-transparent",
   },
   {
-    id: "8",
-    title: "Admin Panels",
-    description: "Powerful admin interfaces with role-based access control and comprehensive management tools.",
-    icon: Shield,
-    features: ["RBAC", "Data Management", "Reporting", "Audit Logs"],
-  },
-  {
-    id: "9",
-    title: "Landing Pages",
-    description: "High-converting landing pages optimized for performance and user engagement.",
-    icon: FileCode,
-    features: ["A/B Testing", "SEO Optimized", "Fast Loading", "Analytics"],
-  },
-  {
-    id: "10",
-    title: "Business Websites",
-    description: "Professional corporate websites that establish credibility and drive conversions.",
-    icon: Building2,
-    features: ["Corporate Design", "CMS Integration", "SEO Ready", "Responsive"],
-  },
-  {
-    id: "11",
-    title: "Ad Creative Design",
-    description: "Eye-catching ad creatives and marketing assets that capture attention and drive results.",
-    icon: Palette,
-    features: ["Banner Ads", "Social Media", "Video Ads", "Brand Assets"],
-  },
-  {
-    id: "12",
-    title: "Brand Development",
-    description: "Complete brand identity development from logo design to comprehensive brand guidelines.",
-    icon: Megaphone,
-    features: ["Logo Design", "Brand Guidelines", "Visual Identity", "Brand Strategy"],
+    id: "mobile",
+    title: "Cross-Platform Mobile Apps",
+    description:
+      "Fluid iOS & Android experiences with offline sync, push notifications, and native-grade animations.",
+    icon: Smartphone,
+    tags: ["React Native", "Expo", "iOS & Android"],
+    span: "lg:col-span-2",
+    accent: "from-violet-400/15 via-violet-400/5 to-transparent",
   },
 ];
 
-function ServiceCard({ service, index }: { service: typeof services[0]; index: number }) {
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
-  const cardRef = useRef<HTMLDivElement>(null);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const x = (e.clientX - rect.left - rect.width / 2) / 20;
-    const y = (e.clientY - rect.top - rect.height / 2) / 20;
-    setTilt({ x: -y, y: x });
-  };
-
-  const handleMouseLeave = () => {
-    setTilt({ x: 0, y: 0 });
-  };
-
-  return (
-    <motion.div
-      ref={cardRef}
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-50px" }}
-      transition={{ duration: 0.5, delay: index * 0.05 }}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      style={{
-        transform: `perspective(1000px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
-        transition: "transform 0.1s ease-out",
-      }}
-      className="group relative"
-    >
-      <div className="glass-card rounded-2xl p-6 h-full glow-border hover:border-primary/30 transition-all duration-300">
-        {/* Glow effect on hover */}
-        <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary/5 to-secondary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-
-        <div className="relative z-10">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
-            <service.icon className="w-6 h-6 text-primary" />
-          </div>
-
-          <h3 className="text-lg font-bold text-white mb-2">{service.title}</h3>
-          <p className="text-sm text-white/60 mb-4 leading-relaxed">{service.description}</p>
-
-          <div className="flex flex-wrap gap-2">
-            {service.features.map((feature) => (
-              <span
-                key={feature}
-                className="px-2 py-1 text-xs text-primary/70 glass rounded-md border border-primary/10"
-              >
-                {feature}
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
-    </motion.div>
-  );
-}
-
 export default function ServicesSection() {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const isInView = useInView(ref, { once: true, margin: "-80px" });
 
   return (
     <section id="services" className="relative z-10 py-24 sm:py-32">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           ref={ref}
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 28 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-16"
+          transition={{ duration: 0.7 }}
+          className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 pb-8 border-b border-white/10"
         >
-          <motion.span
-            initial={{ opacity: 0, y: 20 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="inline-block px-4 py-1.5 text-sm font-medium text-primary glass rounded-full border border-primary/20 mb-4"
-          >
-            Services
-          </motion.span>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold font-display mb-4">
-            What I <span className="gradient-text">Build</span>
-          </h2>
-          <p className="text-white/60 max-w-2xl mx-auto">
-            Premium development services tailored to transform your vision into powerful digital solutions.
+          <div>
+            <span className="font-mono text-xs uppercase tracking-widest text-primary block mb-3">
+              02 / Capabilities
+            </span>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold font-display tracking-tight">
+              What We <span className="gradient-text">Architect</span>
+            </h2>
+          </div>
+          <p className="text-white/55 max-w-md text-sm sm:text-base leading-relaxed">
+            End-to-end engineering from AI model orchestration to pixel-accurate frontends.
           </p>
         </motion.div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {services.map((service, index) => (
-            <ServiceCard key={service.id} service={service} index={index} />
+        {/* Asymmetric Bento Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {bentoServices.map((service, index) => (
+            <motion.div
+              key={service.id}
+              initial={{ opacity: 0, y: 24 }}
+              animate={isInView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.55, delay: index * 0.07 }}
+              className={`${service.span} glass-card rounded-3xl p-7 sm:p-8 relative overflow-hidden group flex flex-col justify-between`}
+            >
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${service.accent} opacity-0 group-hover:opacity-100 transition-opacity duration-500`}
+              />
+
+              <div className="relative z-10">
+                <div className="flex items-start justify-between mb-6">
+                  <div className="w-12 h-12 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-primary group-hover:border-primary/40 transition-colors">
+                    <service.icon className="w-6 h-6" />
+                  </div>
+                  <Link
+                    href="#order"
+                    aria-label={`Inquire about ${service.title}`}
+                    className="w-9 h-9 rounded-full border border-white/10 flex items-center justify-center text-white/40 group-hover:text-primary group-hover:border-primary/40 transition-all"
+                  >
+                    <ArrowUpRight className="w-4 h-4" />
+                  </Link>
+                </div>
+
+                <h3 className="text-xl sm:text-2xl font-bold font-display text-white mb-2.5">
+                  {service.title}
+                </h3>
+                <p className="text-sm sm:text-base text-white/60 leading-relaxed mb-6">
+                  {service.description}
+                </p>
+
+                {service.codePreview && (
+                  <div className="mb-6 rounded-xl bg-black/50 border border-white/10 px-4 py-2.5 font-mono text-xs text-primary/90 overflow-x-auto">
+                    <span className="text-white/30 mr-2">$</span>
+                    {service.codePreview}
+                  </div>
+                )}
+              </div>
+
+              <div className="relative z-10 flex flex-wrap gap-2 pt-4 border-t border-white/5">
+                {service.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="px-2.5 py-1 text-[11px] font-mono text-white/65 bg-white/[0.03] rounded-md border border-white/10"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </motion.div>
           ))}
         </div>
       </div>

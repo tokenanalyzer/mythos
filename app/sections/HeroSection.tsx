@@ -1,32 +1,29 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
+import dynamic from "next/dynamic";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { ArrowRight, Play, Sparkles, MessageCircle, Code2, Smartphone, Globe, Database, Bot, BarChart3, Layers } from "lucide-react";
-import ThreeDCube from "../components/ThreeDCube";
+import { ArrowUpRight, Sparkles, MessageCircle, ArrowDown } from "lucide-react";
 import Link from "next/link";
-import CountUp from "react-countup";
 
-const stats = [
-  { value: 50, suffix: "+", label: "Projects Built", icon: Layers },
-  { value: 25, suffix: "+", label: "Technologies", icon: Code2 },
-  { value: 5000, suffix: "+", label: "Hours Invested", icon: Sparkles },
-  { value: 12, suffix: "+", label: "Products Created", icon: Database },
-];
-
-const services = [
-  "AI Development",
-  "Web Applications",
-  "Mobile Applications",
-  "CRM Systems",
-  "Dashboards",
-  "Automation Platforms",
-];
+const ThreeDScene = dynamic(() => import("../components/ThreeDCube"), {
+  ssr: false,
+  loading: () => (
+    <div className="w-full h-full flex items-center justify-center">
+      <div className="w-56 h-56 rounded-full bg-gradient-to-tr from-primary/20 via-secondary/20 to-transparent blur-2xl animate-pulse" />
+    </div>
+  ),
+});
 
 const WHATSAPP_NUMBER = "919967873413";
 const WHATSAPP_MESSAGE = "Hi Adil, I want to discuss a project.";
 const whatsappUrl = `https://wa.me/+${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
 
+const metrics = [
+  { value: "50+", label: "Systems Shipped" },
+  { value: "12+", label: "AI & SaaS Products" },
+  { value: "99.9%", label: "Production Uptime" },
+];
 
 export default function HeroSection() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -35,173 +32,151 @@ export default function HeroSection() {
     offset: ["start start", "end start"],
   });
 
-  const y = useTransform(scrollYProgress, [0, 1], [0, 200]);
-  const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
-  const scale = useTransform(scrollYProgress, [0, 0.5], [1, 0.9]);
+  const contentY = useTransform(scrollYProgress, [0, 1], [0, 90]);
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
 
   return (
     <section
       ref={containerRef}
       id="hero"
-      className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20"
+      className="relative min-h-screen flex items-center overflow-hidden pt-28 pb-16"
     >
-      {/* 3D Cube Background */}
-      <div className="absolute inset-y-0 right-0 w-full md:w-1/2 h-full flex items-center justify-center pointer-events-none z-10 opacity-50 md:opacity-100">
-        <div className="w-full h-full max-w-2xl">
-          <ThreeDCube />
-        </div>
-      </div>
-      {/* Background Effects */}
-      <div className="absolute inset-0 z-0">
-        {/* Gradient orbs */}
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/20 rounded-full blur-[120px] animate-pulse" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-secondary/20 rounded-full blur-[120px] animate-pulse" style={{ animationDelay: "2s" }} />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-accent/10 rounded-full blur-[150px]" />
-
-        {/* Grid pattern */}
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(0,212,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(0,212,255,0.03)_1px,transparent_1px)] bg-[size:60px_60px]" />
+      {/* Ambient Radial Aurora */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
+        <div className="absolute -top-32 left-1/4 w-[520px] h-[520px] rounded-full bg-primary/12 blur-[140px]" />
+        <div className="absolute bottom-0 right-1/5 w-[480px] h-[480px] rounded-full bg-secondary/15 blur-[150px]" />
       </div>
 
-      <motion.div style={{ y, opacity, scale }} className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        {/* Badge */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass border border-primary/20 mb-8"
-        >
-          <Sparkles className="w-4 h-4 text-primary" />
-          <span className="text-sm font-medium text-primary">Available for Projects</span>
-        </motion.div>
-
-        {/* Main Headline */}
-        <motion.h1
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.4 }}
-          className="text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-bold font-display leading-tight mb-6"
-        >
-          <span className="block text-white">Building</span>
-          <span className="block gradient-text">AI Systems, Apps</span>
-          <span className="block text-white">& Digital Products</span>
-          <span className="block gradient-text">That Scale</span>
-        </motion.h1>
-
-        {/* Subheadline */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.6 }}
-          className="flex flex-wrap justify-center gap-3 mb-10"
-        >
-          {services.map((service, index) => (
-            <motion.span
-              key={service}
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.4, delay: 0.8 + index * 0.1 }}
-              className="px-4 py-2 text-sm font-medium text-white/80 glass rounded-full border border-white/10 hover:border-primary/30 transition-colors"
-            >
-              {service}
-            </motion.span>
-          ))}
-        </motion.div>
-
-        {/* CTA Buttons */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.8 }}
-          className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16"
-        >
-          <Link
-            href="#projects"
-            className="group relative px-8 py-4 text-base font-semibold text-white bg-gradient-to-r from-primary to-secondary rounded-2xl overflow-hidden transition-all duration-300 hover:shadow-xl hover:shadow-primary/25 hover:scale-105"
-          >
-            <span className="relative z-10 flex items-center gap-2">
-              View My Work
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </span>
-            <div className="absolute inset-0 bg-gradient-to-r from-secondary to-primary opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-          </Link>
-
-          <Link
-            href="#order"
-            className="group px-8 py-4 text-base font-semibold text-white glass rounded-2xl border border-white/20 hover:border-primary/30 transition-all duration-300 hover:scale-105"
-          >
-            <span className="flex items-center gap-2">
-              <Play className="w-4 h-4" />
-              Start Your Project
-            </span>
-          </Link>
-
-          <motion.a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => {
-              if (typeof window !== "undefined" && window.gtag) {
-                window.gtag("event", "whatsapp_click", {
-                  event_category: "engagement",
-                  event_label: "hero_section",
-                });
-              }
-            }}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="group relative px-8 py-4 text-base font-semibold text-white bg-gradient-to-r from-green-500 to-green-600 rounded-2xl overflow-hidden transition-all duration-300 hover:shadow-lg hover:shadow-green-500/25 hover:scale-105"
-          >
-            <span className="relative z-10 flex items-center gap-2">
-              <MessageCircle className="w-4 h-4" />
-              Chat on WhatsApp
-            </span>
-            <div className="absolute inset-0 bg-gradient-to-r from-green-600 to-green-700 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-          </motion.a>
-        </motion.div>
-
-        {/* Floating Stats */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 1 }}
-          className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto"
-        >
-          {stats.map((stat, index) => (
+      <motion.div
+        style={{ y: contentY, opacity: contentOpacity }}
+        className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+      >
+        <div className="grid lg:grid-cols-12 gap-10 lg:gap-6 items-center">
+          {/* Left Editorial Column */}
+          <div className="lg:col-span-7 text-left">
             <motion.div
-              key={stat.label}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+              className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full glass border border-white/10 mb-8"
+            >
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+              </span>
+              <span className="font-mono text-xs tracking-wider uppercase text-white/80">
+                MYTHOS STUDIO — Available for Q1 2027
+              </span>
+            </motion.div>
+
+            <motion.h1
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.75, delay: 0.1 }}
+              className="font-display font-bold tracking-tight text-4xl sm:text-6xl xl:text-[4.5rem] leading-[1.03] mb-6"
+            >
+              <span className="block text-white">Engineering</span>
+              <span className="block gradient-text">Autonomous AI</span>
+              <span className="block text-white/90">& Digital Products</span>
+            </motion.h1>
+
+            <motion.p
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 1.2 + index * 0.1 }}
-              whileHover={{ y: -5, transition: { duration: 0.2 } }}
-              className="glass-card rounded-2xl p-6 text-center group cursor-default"
+              transition={{ duration: 0.7, delay: 0.2 }}
+              className="text-base sm:text-lg text-white/65 max-w-xl leading-relaxed mb-9"
             >
-              <stat.icon className="w-6 h-6 text-primary mx-auto mb-3 group-hover:scale-110 transition-transform" />
-              <div className="text-2xl sm:text-3xl font-bold font-display text-white mb-1">
-                <CountUp end={stat.value} duration={2.5} suffix={stat.suffix} enableScrollSpy scrollSpyOnce />
-              </div>
-              <div className="text-xs text-white/60 uppercase tracking-wider">{stat.label}</div>
-            </motion.div>
-          ))}
-        </motion.div>
+              Led by <span className="text-white font-medium">Adil Hussain</span> — we architect
+              production AI agents, high-velocity SaaS platforms, and precision web systems built
+              to perform at scale.
+            </motion.p>
 
-        {/* Scroll indicator */}
+            {/* Primary CTAs */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.3 }}
+              className="flex flex-wrap items-center gap-4 mb-12"
+            >
+              <Link
+                href="#projects"
+                className="group relative inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl bg-white text-background font-semibold text-sm sm:text-base hover:bg-primary hover:text-background transition-all duration-300 shadow-[0_0_30px_rgba(0,229,255,0.2)]"
+              >
+                <span>Explore Selected Work</span>
+                <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </Link>
+
+              <Link
+                href="#order"
+                className="group inline-flex items-center gap-2 px-7 py-3.5 rounded-xl glass border border-white/15 hover:border-primary/40 text-white font-medium text-sm sm:text-base transition-all duration-300"
+              >
+                <Sparkles className="w-4 h-4 text-primary" />
+                <span>Scope a Project</span>
+              </Link>
+
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-3.5 text-sm font-medium text-white/65 hover:text-emerald-400 transition-colors"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>WhatsApp</span>
+              </a>
+            </motion.div>
+
+            {/* Restrained Editorial Metric Strip */}
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.45 }}
+              className="grid grid-cols-3 gap-6 pt-8 border-t border-white/10 max-w-lg"
+            >
+              {metrics.map((m) => (
+                <div key={m.label}>
+                  <div className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                    {m.value}
+                  </div>
+                  <div className="font-mono text-[11px] uppercase tracking-wider text-white/45 mt-1">
+                    {m.label}
+                  </div>
+                </div>
+              ))}
+            </motion.div>
+          </div>
+
+          {/* Right Interactive 3D Neural Core */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.92 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.9, delay: 0.25 }}
+            className="lg:col-span-5 relative h-[360px] sm:h-[440px] lg:h-[540px] w-full"
+          >
+            <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-primary/10 via-transparent to-secondary/10 blur-3xl pointer-events-none" />
+            <ThreeDScene />
+            <div className="pointer-events-none absolute bottom-4 right-4 hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full glass text-[11px] font-mono text-white/50">
+              <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+              INTERACTIVE 3D CORE
+            </div>
+          </motion.div>
+        </div>
+
+        {/* Bottom Scroll Cue */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 2 }}
-          className="absolute bottom-8 left-1/2 -translate-x-1/2"
+          transition={{ delay: 1.1 }}
+          className="mt-10 hidden md:flex items-center justify-between text-xs font-mono text-white/40"
         >
-          <motion.div
-            animate={{ y: [0, 10, 0] }}
-            transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-            className="w-6 h-10 rounded-full border-2 border-white/20 flex items-start justify-center p-2"
+          <span>SCROLL TO EXPLORE</span>
+          <a
+            href="#about"
+            aria-label="Scroll to About section"
+            className="inline-flex items-center gap-2 hover:text-primary transition-colors"
           >
-            <motion.div
-              animate={{ opacity: [1, 0.3, 1] }}
-              transition={{ duration: 2, repeat: Infinity }}
-              className="w-1.5 h-1.5 rounded-full bg-primary"
-            />
-          </motion.div>
+            <span>01 / ABOUT</span>
+            <ArrowDown className="w-3.5 h-3.5 animate-bounce" />
+          </a>
         </motion.div>
       </motion.div>
     </section>
