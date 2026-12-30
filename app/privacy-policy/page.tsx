@@ -1,5 +1,4 @@
 import { Metadata } from "next";
-import { motion } from "framer-motion";
 import Navigation from "../components/Navigation";
 import Footer from "../components/Footer";
 import Link from "next/link";
@@ -27,12 +26,7 @@ export default function PrivacyPolicy() {
       <Navigation />
       <section className="relative min-h-screen pt-32 pb-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="mb-12"
-          >
+          <div className="mb-12">
             <Link
               href="/"
               className="inline-flex items-center gap-2 text-primary hover:text-secondary transition-colors mb-8"
@@ -44,14 +38,9 @@ export default function PrivacyPolicy() {
               Privacy Policy
             </h1>
             <p className="text-white/60">Last Updated: June 23, 2026</p>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="prose prose-invert max-w-none"
-          >
+          <div className="prose prose-invert max-w-none">
             <div className="space-y-8 text-white/80">
               <section>
                 <h2 className="text-2xl font-bold text-white mb-4">1. Information Collection and Use</h2>
@@ -129,7 +118,7 @@ export default function PrivacyPolicy() {
                 </p>
               </section>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
       <Footer />

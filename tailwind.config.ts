@@ -9,17 +9,19 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        primary: "#00D4FF",
-        secondary: "#0066FF",
-        accent: "#4D9EFF",
-        background: "#050505",
-        glass: "rgba(255, 255, 255, 0.05)",
-        "glass-border": "rgba(255, 255, 255, 0.1)",
-        "glass-highlight": "rgba(0, 212, 255, 0.15)",
+        primary: "#00E5FF",
+        secondary: "#4F46E5",
+        accent: "#38BDF8",
+        background: "#050507",
+        surface: "#0B0C10",
+        glass: "rgba(255, 255, 255, 0.04)",
+        "glass-border": "rgba(255, 255, 255, 0.09)",
+        "glass-highlight": "rgba(0, 229, 255, 0.14)",
       },
       fontFamily: {
-        sans: ["Inter", "system-ui", "sans-serif"],
-        display: ["Space Grotesk", "Inter", "system-ui", "sans-serif"],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "var(--font-sans)", "system-ui", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "monospace"],
       },
       animation: {
         "float": "float 6s ease-in-out infinite",

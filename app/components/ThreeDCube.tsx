@@ -1,36 +1,108 @@
-import React, { useRef } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { OrbitControls, Sparkles } from '@react-three/drei';
-import { Mesh } from 'three';
+"use client";
 
-const RotatingCube = () => {
-  const meshRef = useRef<Mesh>(null);
+import React, { useRef } from "react";
+import { Canvas, useFrame, ThreeElements } from "@react-three/fiber";
+import { Float, MeshDistortMaterial, Sparkles } from "@react-three/drei";
+import * as THREE from "three";
 
-  useFrame(() => {
-    if (meshRef.current) {
-      meshRef.current.rotation.x += 0.005;
-      meshRef.current.rotation.y += 0.005;
+declare module "react" {
+  namespace JSX {
+    interface IntrinsicElements extends ThreeElements {}
+  }
+}
+
+function NeuralCore() {
+  const outerRingRef = useRef<THREE.Mesh>(null);
+  const innerRingRef = useRef<THREE.Mesh>(null);
+  const coreGroupRef = useRef<THREE.Group>(null);
+
+  useFrame((state) => {
+    const t = state.clock.getElapsedTime();
+    if (outerRingRef.current) {
+      outerRingRef.current.rotation.z = t * 0.18;
+      outerRingRef.current.rotation.x = Math.sin(t * 0.3) * 0.35 + 0.6;
+    }
+    if (innerRingRef.current) {
+      innerRingRef.current.rotation.y = -t * 0.25;
+      innerRingRef.current.rotation.x = Math.cos(t * 0.25) * 0.4 - 0.5;
+    }
+    if (coreGroupRef.current) {
+      coreGroupRef.current.rotation.y = THREE.MathUtils.lerp(
+        coreGroupRef.current.rotation.y,
+        state.pointer.x * 0.45,
+        0.05
+      );
+      coreGroupRef.current.rotation.x = THREE.MathUtils.lerp(
+        coreGroupRef.current.rotation.x,
+        -state.pointer.y * 0.35,
+        0.05
+      );
     }
   });
 
   return (
-    <mesh ref={meshRef} scale={1.5}>
-      <boxGeometry args={[1, 1, 1]} />
-      <meshStandardMaterial color="#00D4FF" emissive="#00D4FF" emissiveIntensity={0.5} />
-    </mesh>
-  );
-};
+    <group ref={coreGroupRef}>
+      <Float speed={2} rotationIntensity={0.4} floatIntensity={0.8}>
+        {/* Morphing Liquid-Metal AI Core */}
+        <mesh scale={1.35}>
+          <icosahedronGeometry args={[1, 32]} />
+          <MeshDistortMaterial
+            color="#0B1221"
+            emissive="#00E5FF"
+            emissiveIntensity={0.35}
+            roughness={0.18}
+            metalness={0.88}
+            distort={0.38}
+            speed={2.2}
+          />
+        </mesh>
 
-const ThreeDCube = () => {
+        {/* Wireframe Geodesic Cage */}
+        <mesh scale={1.68}>
+          <icosahedronGeometry args={[1, 2]} />
+          <meshBasicMaterial
+            color="#00E5FF"
+            wireframe
+            transparent
+            opacity={0.14}
+          />
+        </mesh>
+      </Float>
+
+      {/* Orbital Ring 1 */}
+      <mesh ref={outerRingRef} scale={2.25}>
+        <torusGeometry args={[1, 0.008, 16, 120]} />
+        <meshBasicMaterial color="#00E5FF" transparent opacity={0.45} />
+      </mesh>
+
+      {/* Orbital Ring 2 */}
+      <mesh ref={innerRingRef} scale={1.95}>
+        <torusGeometry args={[1, 0.006, 16, 100]} />
+        <meshBasicMaterial color="#818CF8" transparent opacity={0.4} />
+      </mesh>
+    </group>
+  );
+}
+
+export default function ThreeDCube() {
   return (
-    <Canvas camera={{ position: [0, 0, 5], fov: 75 }}>
-      <ambientLight intensity={0.5} />
-      <pointLight position={[10, 10, 10]} intensity={1} />
-      <RotatingCube />
-      <Sparkles count={100} scale={5} size={1} speed={0.5} opacity={0.7} color="#00D4FF" />
-      <OrbitControls enableZoom={false} enablePan={false} />
+    <Canvas
+      dpr={[1, 1.75]}
+      camera={{ position: [0, 0, 5.2], fov: 45 }}
+      gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+    >
+      <ambientLight intensity={0.4} />
+      <directionalLight position={[5, 5, 5]} intensity={1.8} color="#00E5FF" />
+      <pointLight position={[-5, -4, 3]} intensity={1.4} color="#4F46E5" />
+      <NeuralCore />
+      <Sparkles
+        count={60}
+        scale={6}
+        size={1.4}
+        speed={0.35}
+        opacity={0.45}
+        color="#00E5FF"
+      />
     </Canvas>
   );
-};
-
-export default ThreeDCube;
+}

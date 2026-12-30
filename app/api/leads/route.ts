@@ -4,10 +4,18 @@ import { createClient } from "@supabase/supabase-js";
 
 const resend = new Resend(process.env.RESEND_API_KEY || "re_placeholder");
 
-// Supabase client for server-side (using service role key if available, otherwise anon)
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-const supabase = createClient(supabaseUrl, supabaseAnonKey);
+const escapeHtml = (value: string) =>
+  String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const supabase =
+  supabaseUrl && supabaseAnonKey ? createClient(supabaseUrl, supabaseAnonKey) : null;
 
 export async function POST(request: NextRequest) {
   try {
@@ -21,15 +29,23 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // 1. Save to Supabase
-    const { error: dbError } = await supabase
-      .from("leads")
-      .insert([{ name, email, phone, project_type: projectType, budget, message }]);
+    // 1. Save to Supabase if configured
+    if (supabase) {
+      const { error: dbError } = await supabase
+        .from("leads")
+        .insert([{ name, email, phone, project_type: projectType, budget, message }]);
 
-    if (dbError) {
-      console.error("Supabase error:", dbError);
-      // We continue even if DB fails, to ensure email is sent
+      if (dbError) {
+        console.error("Supabase error:", dbError);
+      }
     }
+
+    const safeName = escapeHtml(name);
+    const safeEmail = escapeHtml(email);
+    const safePhone = escapeHtml(phone || "Not provided");
+    const safeProjectType = escapeHtml(projectType);
+    const safeBudget = escapeHtml(budget);
+    const safeMessage = escapeHtml(message);
 
     // 2. Send Email
     const { data, error } = await resend.emails.send({
@@ -37,34 +53,34 @@ export async function POST(request: NextRequest) {
       to: ["adilcryptonews@gmail.com"],
       subject: `New Lead: ${projectType} — ${name}`,
       html: `
-        <div style="font-family: system-ui, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; background: #050505; color: #fff; border-radius: 16px; border: 1px solid rgba(0,212,255,0.2);">
-          <h1 style="color: #00D4FF; font-size: 24px; margin-bottom: 8px;">New Project Inquiry</h1>
+        <div style="font-family: system-ui, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; background: #050507; color: #fff; border-radius: 16px; border: 1px solid rgba(0,229,255,0.2);">
+          <h1 style="color: #00E5FF; font-size: 24px; margin-bottom: 8px;">New Project Inquiry</h1>
           <p style="color: #888; margin-bottom: 24px;">Submitted via MYTHOS website</p>
           <table style="width: 100%; border-collapse: collapse;">
             <tr>
               <td style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.1); color: #888; width: 140px;">Name</td>
-              <td style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.1); font-weight: 600;">${name}</td>
+              <td style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.1); font-weight: 600;">${safeName}</td>
             </tr>
             <tr>
               <td style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.1); color: #888;">Email</td>
-              <td style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.1); font-weight: 600;">${email}</td>
+              <td style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.1); font-weight: 600;">${safeEmail}</td>
             </tr>
             <tr>
               <td style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.1); color: #888;">Phone</td>
-              <td style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.1); font-weight: 600;">${phone || "Not provided"}</td>
+              <td style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.1); font-weight: 600;">${safePhone}</td>
             </tr>
             <tr>
               <td style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.1); color: #888;">Project Type</td>
-              <td style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.1); font-weight: 600; color: #00D4FF;">${projectType}</td>
+              <td style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.1); font-weight: 600; color: #00E5FF;">${safeProjectType}</td>
             </tr>
             <tr>
               <td style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.1); color: #888;">Budget</td>
-              <td style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.1); font-weight: 600;">${budget}</td>
+              <td style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.1); font-weight: 600;">${safeBudget}</td>
             </tr>
           </table>
           <div style="margin-top: 24px;">
             <h3 style="color: #888; font-size: 14px; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px;">Project Details</h3>
-            <div style="background: rgba(255,255,255,0.03); padding: 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); line-height: 1.6; white-space: pre-wrap;">${message.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</div>
+            <div style="background: rgba(255,255,255,0.03); padding: 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); line-height: 1.6; white-space: pre-wrap;">${safeMessage}</div>
           </div>
           <p style="color: #444; font-size: 12px; margin-top: 24px; text-align: center;">Sent from MYTHOS | ${new Date().toLocaleString()}</p>
         </div>

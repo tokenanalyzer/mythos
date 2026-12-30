@@ -10,15 +10,16 @@ const WhatsAppButton = () => {
   const whatsappUrl = `https://wa.me/+${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
 
   const handleWhatsAppClick = () => {
-    // Track WhatsApp clicks with analytics
-    if (typeof window !== "undefined" && window.gtag) {
-      window.gtag("event", "whatsapp_click", {
+    const gtag =
+      typeof window !== "undefined"
+        ? (window as Window & { gtag?: (...args: unknown[]) => void }).gtag
+        : undefined;
+    if (gtag) {
+      gtag("event", "whatsapp_click", {
         event_category: "engagement",
         event_label: "floating_button",
       });
     }
-    // Fallback: Log to console for debugging
-    console.log("WhatsApp button clicked - Floating Button");
   };
 
   return (
