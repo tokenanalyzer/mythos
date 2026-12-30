@@ -43,6 +43,10 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     const checkUser = async () => {
+      if (!supabase) {
+        setIsLoading(false);
+        return;
+      }
       const { data: { session } } = await supabase.auth.getSession();
       if (session) {
         setIsAuthenticated(true);
@@ -54,6 +58,7 @@ export default function AdminDashboard() {
   }, []);
 
   const fetchData = async () => {
+    if (!supabase) return;
     const { data: leadsData } = await supabase.from("leads").select("*").order("created_at", { ascending: false });
     const { data: projectsData } = await supabase.from("projects").select("*").order("created_at", { ascending: false });
     const { data: blogsData } = await supabase.from("blog_posts").select("*").order("created_at", { ascending: false });
@@ -71,17 +76,23 @@ export default function AdminDashboard() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!supabase) {
+      alert("Supabase is not configured.");
+      return;
+    }
     const { error } = await supabase.auth.signInWithPassword(loginForm);
     if (error) alert(error.message);
     else { setIsAuthenticated(true); fetchData(); }
   };
 
   const handleLogout = async () => {
+    if (!supabase) return;
     await supabase.auth.signOut();
     setIsAuthenticated(false);
   };
 
   const handleFileUpload = async (file: File, folder: string) => {
+    if (!supabase) return null;
     const filePath = `${folder}/${Math.random()}.${file.name.split('.').pop()}`;
     const { error } = await supabase.storage.from('mythos').upload(filePath, file);
     if (error) { alert(error.message); return null; }
@@ -89,6 +100,7 @@ export default function AdminDashboard() {
   };
 
   const deleteItem = async (table: string, id: string) => {
+    if (!supabase) return;
     if (!confirm("Delete this item?")) return;
     await supabase.from(table).delete().eq("id", id);
     fetchData();
@@ -258,7 +270,9 @@ export default function AdminDashboard() {
               
               {showProjectForm ? (
                 <form onSubmit={async (e) => {
-                  e.preventDefault(); setIsSubmitting(true);
+                  e.preventDefault();
+                  if (!supabase) return;
+                  setIsSubmitting(true);
                   const { error } = await supabase.from("projects").insert([projectForm]);
                   if (error) alert(error.message); else { setShowProjectForm(false); fetchData(); }
                   setIsSubmitting(false);
@@ -280,7 +294,9 @@ export default function AdminDashboard() {
                 </form>
               ) : (
                 <form onSubmit={async (e) => {
-                  e.preventDefault(); setIsSubmitting(true);
+                  e.preventDefault();
+                  if (!supabase) return;
+                  setIsSubmitting(true);
                   const { error } = await supabase.from("blog_posts").insert([blogForm]);
                   if (error) alert(error.message); else { setShowBlogForm(false); fetchData(); }
                   setIsSubmitting(false);
